@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: english-ai-mentor
+  main:
+    web-application-type: none
+    banner-mode: off
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    url: jdbc:sqlite:${SQLITE_DB_PATH:./data/mentor.db}
+    driver-class-name: org.sqlite.JDBC
+    hikari:
+      maximum-pool-size: 2
+      connection-init-sql: "PRAGMA foreign_keys=ON"
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+
+app:
+  llm:
+    base-url: ${OPENAI_BASE_URL}
+    api-key: ${OPENAI_API_KEY}
+    model: ${OPENAI_MODEL}
+    connect-timeout-ms: ${LLM_CONNECT_TIMEOUT_MS:10000}
+    read-timeout-ms: ${LLM_READ_TIMEOUT_MS:60000}

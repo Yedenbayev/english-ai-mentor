@@ -1,0 +1,38 @@
+task_id: MENTOR-2
+title: "LLM Mentor CLI MVP — persistence stack, OpenAI-compatible schema, CLI framework choice"
+min_iterations: 2
+max_iterations: 5
+iterations:
+  - number: 1
+    focus: >-
+      Initial investigation across all three open hypotheses. Goal: produce a
+      Configuration Space (ORM × CLI × LLM schema) and surface the dominant
+      surviving configurations for Phase A/B/C.
+    hypotheses: [H1, H2, H3]
+    status: complete
+    res_file: research/iter1/RES.md
+    sources: [external, codebase]
+    outcome: >-
+      Major pivot: Spring Data JDBC structurally eliminated for SQLite (no
+      built-in dialect). Top-recommended C13 (JdbcClient + Vanilla + Strict
+      OpenAI). Researcher recommendation: SUFFICIENT for architecture; min
+      iterations gate forces iter2 OR documented override.
+  - number: 2
+    focus: >-
+      Production details for Phase A TS (architecture frozen by iter1).
+      Open Threads from iter1 RES: (1) SQLite-specific Liquibase changeset
+      DDL — types, FK pragma, INTEGER PRIMARY KEY vs AUTOINCREMENT;
+      (2) Verify spring-jdbc transitivity through spring-boot-starter-liquibase
+      vs adding spring-boot-starter-jdbc explicitly.
+    hypotheses: []  # no new H — closing Open Threads from iter1
+    status: complete
+    res_file: research/iter2/RES.md
+    sources: [external, codebase]
+    outcome: >-
+      Both Open Threads closed (D-R7..D-R9, D-R12). Two production gotchas
+      surfaced via stress-test: Liquibase + SQLite duplicate AUTOINCREMENT
+      bug (D-R7); xerial getGeneratedKeys fragile → use SELECT
+      last_insert_rowid() (D-R10); :memory: SQLite per-connection in
+      Hikari pool → file-based test DB (D-R11). Phase A grouping plan:
+      8 new files exactly (MessageRole nested + inline master changelog).
+      Researcher recommendation: SUFFICIENT — proceed to Phase A TS.
